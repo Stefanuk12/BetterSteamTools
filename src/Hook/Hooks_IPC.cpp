@@ -162,9 +162,6 @@ namespace {
             // session still logs its pin, and only once actually pinned.
             static AppId_t s_loggedForAppId = 0;
             if (IsNetworkingInterface(call.interfaceID())) {
-                if (call.interfaceID() == EIPCInterface::IClientNetworkingSocketsSerialized)
-                    Hooks_Misc::NetFixNotifySocketsUsed();
-            
                 if (raw != fake) {
                     const bool ok = Hooks_Misc::NetFixSetPipeAppId(fake);
 

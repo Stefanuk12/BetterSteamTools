@@ -50,15 +50,6 @@ namespace Hooks_Misc {
     void NetFixEnterFrame(AppId_t realAppId);
     void NetFixLeaveFrame();
 
-    // SteamNetworkingSockets stamps GetAppID's answer on its connect request, and
-    // the peer rejects it unless it matches the 480 session cert ("Cert is not
-    // authorized for appid X, only 480"). Hooks_IPC notifies on the game pipe's
-    // first NetworkingSockets call; GetAppID reports the relay appid from then on
-    // (after the game's startup appid checks).
-    void NetFixNotifySocketsUsed();
-    bool NetFixReportsRelayAppId();
-
-
     // Grow a CUtlBuffer to at least 'newCapacity' bytes and set m_Put = newCapacity.
     // Uses CUtlBuffer::EnsureCapacity from steamclient, resolved on first call.
     bool EnsureBufferCapacity(CUtlBuffer* pWrite, uint32 newCapacity,bool updatePut = false);

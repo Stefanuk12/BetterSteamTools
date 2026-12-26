@@ -38,9 +38,6 @@ namespace {
     // Real appid for the game-pipe IPC frame currently on this thread (0 outside
     // one), so ResolveAppId stays truthful while the game pipe reports the relay.
     thread_local AppId_t g_NetFixFrameRealAppId = 0;
-    // Set on the game pipe's first NetworkingSockets call; from then on GetAppID
-    // reports the relay appid (see NetFixReportsRelayAppId).
-    bool      g_NetFixSocketsActive = false;
     // Only captures the engine `this`; -netfix changes the stored map value
     // itself (NetFixSetPipeAppId) so every reader sees it, including the
     // off-IPC-thread SteamNetworkingSockets relay a getter spoof never reached.
@@ -148,7 +145,6 @@ namespace {
             g_SuppressAppIdFlip = false;
             g_NetFixRealAppId = appId;
             g_NetFixFakeAppId = Config::ResolveFakeAppId(appId);
-            g_NetFixSocketsActive = false;
 
             // Safety net for a CheckCertAppID that runs in steam.exe outside a
             // pipe-pinned frame. Once per session; off via netfix_client_cert_patch.
@@ -322,14 +318,7 @@ namespace Hooks_Misc {
 
     void NetFixEnterFrame(AppId_t realAppId) { g_NetFixFrameRealAppId = realAppId; }
     void NetFixLeaveFrame()                  { g_NetFixFrameRealAppId = 0; }
-    bool NetFixReportsRelayAppId()           { return g_NetFixRealAppId && g_NetFixSocketsActive; }
 
-    void NetFixNotifySocketsUsed() {
-        if (g_NetFixRealAppId && !g_NetFixSocketsActive) {
-            g_NetFixSocketsActive = true;
-            LOG_MISC_INFO("netfix: NetworkingSockets active, GetAppID now reports {}", g_NetFixFakeAppId);
-        }
-    }
     // CSteamEngine keeps a pipe -> appid CUtlMap; GetAppIDForCurrentPipe (RVA
     // 0x0A77F60) walks it as: key = current pipe [E+0xd8], root index [E+0x1198],
     // node array [E+0x11b0], node stride 0x18 {left +0, right +4, key +0x10,
